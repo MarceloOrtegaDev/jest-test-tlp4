@@ -53,3 +53,17 @@ describe('TodoService', () => {
     expect(() => svc.getById('id-inexistente')).toThrow('Todo not found');
   });
 });
+
+describe('TodoService.stats()', () => {
+  it('devuelve totales correctos (total, completed, pending)', () => {
+    const svc = new TodoService();
+    svc.create('Todo 1');
+    const todo2 = svc.create('Todo 2');
+    svc.create('Todo 3');
+    svc.toggle(todo2.id);
+    const stats = svc.stats();
+    expect(stats).toEqual({ total: 3, completed: 1, pending: 2 });
+  });
+
+  
+});

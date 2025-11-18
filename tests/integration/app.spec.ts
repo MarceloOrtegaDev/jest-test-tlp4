@@ -1,8 +1,12 @@
 
 import request from 'supertest';
-import app from '../../src/app';
+import app, { todoService } from '../../src/app';
 
 describe('Todo API', () => {
+  beforeEach(() => {
+    // Asegurar memoria limpia antes de cada test
+    todoService.clear();
+  });
   // Test de salud: verifica que el servidor responda correctamente
   it('GET /health -> 200', async () => {
     const res = await request(app).get('/health');
@@ -47,5 +51,16 @@ describe('Todo API', () => {
     const res = await request(app).post('/todos').send({ title: 'a' });
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
+  });
+
+  it('GET /todos/stats devuelve los totales', async () => {
+    await request(app).post('/todos').send({ title: 'AA' });
+    const b = await request(app).post('/todos').send({ title: 'BB' });
+    await request(app).post('/todos').send({ title: 'CC' });
+    await request(app).patch(`/todos/${b.body.id}/toggle`);
+    const res = await request(app).get('/todos/stats');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ total: 3, completed: 1, pending: 2 });
   });
 });

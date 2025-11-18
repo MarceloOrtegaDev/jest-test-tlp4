@@ -39,5 +39,20 @@ export function buildTodoRouter(service: TodoService): Router {
     }
   });
 
+  router.get('/stats', (_req, res) => {
+    res.json(service.stats());
+  });
+
+  router.get('/:id', (req, res) => {
+    try {
+      const { id } = req.params;
+      const todo = service.getById(id);
+      res.json(todo);
+    }
+    catch (err: any) {
+      res.status(404).json({ error: err.message });
+    }
+  })
+
   return router;
 }
